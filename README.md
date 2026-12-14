@@ -23,14 +23,14 @@ The inference service is configured for loopback access. Web research is handled
 
 ## Implementation
 
-- Set up a dedicated Python virtual environment and attempted to install ModelAudit for pre-import inspection of model files.
+- Set up a dedicated Python virtual environment for ModelAudit and verified that its CLI help could run; a completed model scan is not documented.
 - Downloaded a quantised 9B GGUF model separately from the inference runtime.
 - Configured Ollama to store model data on a secondary drive, bind to IPv4 loopback, and disable its cloud features.
 - Successfully imported the model and connected Open WebUI to the local runtime.
 - Configured DDGS web search without an API key.
 - Monitored GPU utilisation and dedicated graphics memory with Windows Task Manager.
 
-The model was successfully loaded and generated local responses. No model weights, chat transcripts or personal filesystem paths are included here.
+The model was successfully loaded and generated local responses. No model weights, private chat histories or personal user-profile paths are included here. Selected non-sensitive demonstration outputs are shown below.
 
 ## Security considerations
 
@@ -38,13 +38,35 @@ The model was successfully loaded and generated local responses. No model weight
 |---|---|---|
 | Loopback binding | Reduce exposure of the inference endpoint | Configured; listening-address verification should be recorded |
 | Cloud features disabled | Limit dependency on hosted inference | Configured |
-| Model file inspection | Identify potential supply-chain risks | Scanner installation encountered antivirus scrutiny; final scan outcome not documented |
+| Model file inspection | Identify potential supply-chain risks | CLI help verified; installation encountered antivirus scrutiny; final scan outcome not documented |
 | SHA-256 verification | Compare model integrity against an independently trusted digest | Planned; import hashes alone do not prove authenticity |
 | Outbound firewall rules | Limit unnecessary runtime network connections | Recommended; enforcement not independently verified |
 | Tool permissions | Avoid unrestricted terminal and filesystem actions | Keep restricted; verify permissions before enabling integrations |
 | Search privacy | Avoid submitting secrets or sensitive logs to external services | Operational precaution |
 
 A model scanner is not a sandbox and a clean scan would not rule out malicious behaviour or model errors. Local inference does not guarantee that an online search interface is private.
+
+## Deployment evidence
+
+These are cropped screenshots from the actual Windows home lab. Personal profile details, unrelated desktop content and image metadata have been removed. Only selected non-sensitive demonstration content is shown.
+
+### 1. ModelAudit installation check
+
+![ModelAudit CLI help and dedicated lab directories](evidence/modelaudit-cli-check.png)
+
+The separate model, quarantine, report and scanner-environment directories are visible, and the ModelAudit executable returns its CLI help. This verifies tool availability at the time of the capture, **not** a completed model scan or a clean security verdict.
+
+### 2. Ollama command-line inference
+
+![Ollama CLI generating a TCP versus UDP explanation](evidence/ollama-cli-response.png)
+
+A benign networking study question produced a text response through the command-line interface. This documents local chat functionality; it does not independently verify network isolation or answer accuracy.
+
+### 3. Open WebUI with web retrieval
+
+![Open WebUI showing a response with nine retrieved sources](evidence/webui-retrieval-demo.png)
+
+Open WebUI displays a study-related career question, a generated response and nine retrieved sources. This demonstrates the retrieval interface in use, not that every cited claim is correct. Source quality and freshness remain part of the validation work.
 
 ## Troubleshooting and observations
 
