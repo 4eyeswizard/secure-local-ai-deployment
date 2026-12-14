@@ -23,7 +23,7 @@ The inference service is configured for loopback access. Web research is handled
 
 ## Implementation
 
-- Set up a dedicated Python virtual environment for ModelAudit and verified that its CLI help could run; a completed model scan is not documented.
+- Set up a dedicated Python virtual environment for ModelAudit and scanned the downloaded GGUF file in quarantine before importing it into Ollama.
 - Downloaded a quantised 9B GGUF model separately from the inference runtime.
 - Configured Ollama to store model data on a secondary drive, bind to IPv4 loopback, and disable its cloud features.
 - Successfully imported the model and connected Open WebUI to the local runtime.
@@ -38,23 +38,33 @@ The model was successfully loaded and generated local responses. No model weight
 |---|---|---|
 | Loopback binding | Reduce exposure of the inference endpoint | Configured; listening-address verification should be recorded |
 | Cloud features disabled | Limit dependency on hosted inference | Configured |
-| Model file inspection | Identify potential supply-chain risks | CLI help verified; installation encountered antivirus scrutiny; final scan outcome not documented |
+| Model file inspection | Identify potential supply-chain risks | Completed one GGUF scan; 5 checks passed, 0 failed; no issues detected by the scanner |
 | SHA-256 verification | Compare model integrity against an independently trusted digest | Planned; import hashes alone do not prove authenticity |
 | Outbound firewall rules | Limit unnecessary runtime network connections | Recommended; enforcement not independently verified |
 | Tool permissions | Avoid unrestricted terminal and filesystem actions | Keep restricted; verify permissions before enabling integrations |
 | Search privacy | Avoid submitting secrets or sensitive logs to external services | Operational precaution |
 
-A model scanner is not a sandbox and a clean scan would not rule out malicious behaviour or model errors. Local inference does not guarantee that an online search interface is private.
+A model scanner is not a sandbox: the observed clean scan is limited to the tool’s checks and does not establish authenticity, absence of malicious behaviour, or model accuracy. Local inference does not guarantee that an online search interface is private.
 
 ## Deployment evidence
 
 These are cropped screenshots from the actual Windows home lab. Personal profile details, unrelated desktop content and image metadata have been removed. Only selected non-sensitive demonstration content is shown.
 
-### 1. ModelAudit installation check
+### 1. ModelAudit pre-import security scan
 
-![ModelAudit CLI help and dedicated lab directories](evidence/modelaudit-cli-check.png)
+![ModelAudit GGUF scan summary showing five passed checks and no detected security issues](evidence/modelaudit-scan-summary.png)
 
-The separate model, quarantine, report and scanner-environment directories are visible, and the ModelAudit executable returns its CLI help. This verifies tool availability at the time of the capture, **not** a completed model scan or a clean security verdict.
+The downloaded GGUF was scanned in a dedicated quarantine directory before being moved into the model directory for import. ModelAudit reported:
+
+| Scan metric | Observed result |
+|---|---|
+| Files scanned | 1 GGUF |
+| Reported file size | 5.24 GB |
+| Scan duration | 20.96 seconds |
+| Security checks | 5 passed, 0 failed |
+| Findings | No security issues detected |
+
+The screenshot records the completed scan and its reported results. It does **not** prove that the model is safe or authentic, nor does the cloud login status establish that no network requests occurred. The scan summary has been cropped to show the relevant evidence without filesystem paths or unrelated commands.
 
 ### 2. Ollama command-line inference
 
@@ -73,7 +83,7 @@ Open WebUI displays a study-related career question, a generated response and ni
 | Challenge | Investigation / action | Outcome |
 |---|---|---|
 | Python package installation failed with insufficient storage | Identified critically low system-drive free space; freed capacity before retrying | Storage bottleneck addressed |
-| Antivirus inspection of a Python launcher | Treated warning as unresolved rather than automatically excluding the executable | Supply-chain verification remains a follow-up item |
+| Antivirus inspection of a Python launcher | Treated warning as unresolved rather than automatically excluding the executable | Model file scan subsequently completed; the earlier launcher warning and provenance verification remain separate considerations |
 | Imported model used a minimal conversation template | Inspected generated configuration | Template compatibility remains unverified |
 | Request exceeded 4,096-token context window | Increased context to 8,192 and observed VRAM use | Larger requests could be processed; GPU memory approached capacity |
 | Interface produced tool activity without a final response | Isolated tool-calling behaviour using a simpler chat configuration | Local text responses became available |
@@ -91,7 +101,7 @@ Open WebUI displays a study-related career question, a generated response and ni
 
 ## Follow-up work
 
-- Record successful model integrity and security-scan results where available.
+- Verify the model’s integrity against an independently trusted SHA-256 digest and retain the full scanner report privately.
 - Verify effective listening addresses, firewall enforcement and actual network traffic.
 - Compare an official reference model against the same benign factual questions and source excerpts.
 - Establish an accuracy test set for technical explanations and public documentation queries.
